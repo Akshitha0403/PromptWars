@@ -1,0 +1,38 @@
+steps:
+  # Build Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - 'gcr.io/$PROJECT_ID/familyguard-ai:$COMMIT_SHA'
+      - '-t'
+      - 'gcr.io/$PROJECT_ID/familyguard-ai:latest'
+      - '.'
+
+  # Push image to Container Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - 'gcr.io/$PROJECT_ID/familyguard-ai:$COMMIT_SHA'
+
+  # Deploy to Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: 'gcloud'
+    args:
+      - 'run'
+      - 'deploy'
+      - 'familyguard-ai'
+      - '--image=gcr.io/$PROJECT_ID/familyguard-ai:$COMMIT_SHA'
+      - '--region=us-central1'
+      - '--platform=managed'
+      - '--allow-unauthenticated'
+      - '--memory=1Gi'
+      - '--cpu=1'
+      - '--max-instances=10'
+      - '--set-env-vars=APP_ENV=production'
+
+images:
+  - 'gcr.io/$PROJECT_ID/familyguard-ai:$COMMIT_SHA'
+  - 'gcr.io/$PROJECT_ID/familyguard-ai:latest'
+
+timeout: '1200s'

@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FamilyGuard AI – Smart Family Health Assistant</title>
+  <meta name="description" content="AI-powered family health assistant that analyzes food products for allergens and provides personalized health guidance based on your family's medical profiles." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>" />
+</head>
+<body>
+
+<!-- ── Loading screen ──────────────────────────────────────────────────── -->
+<div id="loading-screen" class="loading-screen">
+  <div class="loading-content">
+    <div class="loading-logo">🛡️</div>
+    <h2 class="loading-title">FamilyGuard AI</h2>
+    <div class="loading-bar"><div class="loading-fill"></div></div>
+    <p class="loading-sub">Initializing health intelligence...</p>
+  </div>
+</div>
+
+<!-- ── App Shell ───────────────────────────────────────────────────────── -->
+<div id="app" class="app hidden">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">🛡️</span>
+      <span class="logo-text">FamilyGuard</span>
+      <span class="logo-badge">AI</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-page="dashboard" id="nav-dashboard">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">Dashboard</span>
+      </a>
+      <a href="#" class="nav-item" data-page="family" id="nav-family">
+        <span class="nav-icon">👨‍👩‍👧</span>
+        <span class="nav-label">Family</span>
+        <span class="nav-badge" id="family-count-badge">0</span>
+      </a>
+      <a href="#" class="nav-item" data-page="scanner" id="nav-scanner">
+        <span class="nav-icon">📷</span>
+        <span class="nav-label">Scan Product</span>
+      </a>
+      <a href="#" class="nav-item" data-page="voice" id="nav-voice">
+        <span class="nav-icon">🎙️</span>
+        <span class="nav-label">Ask AI</span>
+      </a>
+      <a href="#" class="nav-item" data-page="history" id="nav-history">
+        <span class="nav-icon">📋</span>
+        <span class="nav-label">History</span>
+      </a>
+      <a href="#" class="nav-item" data-page="emergency" id="nav-emergency">
+        <span class="nav-icon">🚨</span>
+        <span class="nav-label">Emergency</span>
+        <span class="nav-badge danger">SOS</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-status">
+        <span class="status-dot" id="api-status-dot"></span>
+        <span class="status-text" id="api-status-text">Connecting...</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Mobile header -->
+  <header class="mobile-header">
+    <button class="hamburger" id="hamburger-btn" aria-label="Toggle menu">☰</button>
+    <span class="mobile-logo">🛡️ FamilyGuard AI</span>
+    <div class="header-actions">
+      <button class="icon-btn" id="emergency-fab" title="Emergency SOS" aria-label="Emergency SOS">🚨</button>
+    </div>
+  </header>
+
+  <!-- Main content -->
+  <main class="main-content" id="main-content">
+
+    <!-- ── DASHBOARD PAGE ─────────────────────────────────────────── -->
+    <section id="page-dashboard" class="page active">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Dashboard</h1>
+          <p class="page-subtitle">Your family's health at a glance</p>
+        </div>
+        <button class="btn btn-primary" onclick="App.navigate('scanner')" id="scan-now-btn">
+          <span>📷</span> Scan Product
+        </button>
+      </div>
+
+      <!-- Stats row -->
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">👨‍👩‍👧</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-members">0</div>
+            <div class="stat-label">Family Members</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⚠️</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-allergies">0</div>
+            <div class="stat-label">Active Allergies</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🩺</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-conditions">0</div>
+            <div class="stat-label">Conditions</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📊</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-scans">0</div>
+            <div class="stat-label">Products Scanned</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Family cards on dashboard -->
+      <div class="section-header">
+        <h2 class="section-title">Family Members</h2>
+        <button class="btn btn-ghost btn-sm" onclick="App.navigate('family')" id="view-all-family-btn">View All →</button>
+      </div>
+      <div class="members-grid" id="dashboard-members">
+        <div class="empty-state" id="dashboard-empty">
+          <div class="empty-icon">👨‍👩‍👧</div>
+          <h3>No family members yet</h3>
+          <p>Add your family members to get personalized health analysis</p>
+          <button class="btn btn-primary" onclick="App.navigate('family')" id="add-first-member-btn">Add Family Member</button>
+        </div>
+      </div>
+
+      <!-- Recent scans -->
+      <div class="section-header" style="margin-top: 2rem">
+        <h2 class="section-title">Recent Scans</h2>
+        <button class="btn btn-ghost btn-sm" onclick="App.navigate('history')" id="view-all-scans-btn">View All →</button>
+      </div>
+      <div class="scans-list" id="recent-scans-list">
+        <div class="empty-state-sm">No scans yet. Scan a product to get started.</div>
+      </div>
+    </section>
+
+    <!-- ── FAMILY PAGE ────────────────────────────────────────────── -->
+    <section id="page-family" class="page">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Family Members</h1>
+          <p class="page-subtitle">Manage your family's health profiles</p>
+        </div>
+        <button class="btn btn-primary" id="add-member-btn" onclick="FamilyManager.openAddModal()">
+          <span>+</span> Add Member
+        </button>
+      </div>
+      <div class="members-grid" id="family-members-grid">
+        <div class="empty-state" id="family-empty">
+          <div class="empty-icon">👤</div>
+          <h3>No members added</h3>
+          <p>Add family members to track their health profiles</p>
+          <button class="btn btn-primary" onclick="FamilyManager.openAddModal()" id="add-member-empty-btn">Add Member</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── SCANNER PAGE ───────────────────────────────────────────── -->
+    <section id="page-scanner" class="page">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Product Scanner</h1>
+          <p class="page-subtitle">Analyze food products for your family's safety</p>
+        </div>
+      </div>
+
+      <div class="scanner-layout">
+        <div class="scanner-input-area">
+          <!-- Upload zone -->
+          <div class="upload-zone" id="upload-zone" role="button" tabindex="0" aria-label="Upload product image">
+            <div class="upload-content" id="upload-placeholder">
+              <div class="upload-icon">📷</div>
+              <h3>Drop a product image here</h3>
+              <p>or click to browse · JPEG, PNG, WEBP · Max 10MB</p>
+              <div class="upload-buttons">
+                <button class="btn btn-primary" id="upload-file-btn" type="button">📁 Choose File</button>
+                <button class="btn btn-glass" id="camera-btn" type="button">📸 Camera</button>
+              </div>
+            </div>
+            <div class="upload-preview hidden" id="upload-preview">
+              <img id="preview-img" src="" alt="Product preview" />
+              <div class="preview-overlay">
+                <button class="btn btn-ghost btn-sm" id="change-image-btn" type="button">🔄 Change Image</button>
+              </div>
+            </div>
+          </div>
+          <input type="file" id="file-input" accept="image/*" class="hidden" aria-label="Select image file" />
+          <input type="file" id="camera-input" accept="image/*" capture="environment" class="hidden" aria-label="Capture from camera" />
+
+          <button class="btn btn-primary btn-lg btn-full" id="analyze-btn" disabled>
+            <span class="btn-icon">🔍</span>
+            <span class="btn-text">Analyze for My Family</span>
+          </button>
+
+          <!-- Member filter -->
+          <div class="member-filter" id="member-filter-section">
+            <p class="filter-label">Analyzing for:</p>
+            <div class="filter-chips" id="member-chips">
+              <span class="chip chip-all active" data-id="all">👨‍👩‍👧 All Members</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Analysis results -->
+        <div class="analysis-results" id="analysis-results">
+          <div class="results-placeholder">
+            <div class="placeholder-icon">🔬</div>
+            <p>Scan a product to see the analysis results here</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── VOICE PAGE ─────────────────────────────────────────────── -->
+    <section id="page-voice" class="page">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Ask AI</h1>
+          <p class="page-subtitle">Voice or text health questions for your family</p>
+        </div>
+      </div>
+
+      <div class="voice-layout">
+        <div class="voice-input-panel">
+          <!-- Voice recorder -->
+          <div class="voice-orb-container">
+            <button class="voice-orb" id="voice-orb-btn" aria-label="Start voice recording">
+              <div class="orb-rings">
+                <div class="orb-ring ring-1"></div>
+                <div class="orb-ring ring-2"></div>
+                <div class="orb-ring ring-3"></div>
+              </div>
+              <div class="orb-core">
+                <span class="orb-icon" id="orb-icon">🎙️</span>
+              </div>
+            </button>
+            <p class="orb-hint" id="orb-hint">Tap to speak</p>
+          </div>
+
+          <div class="voice-divider"><span>or type your question</span></div>
+
+          <!-- Text input -->
+          <div class="text-query-area">
+            <textarea
+              id="text-query-input"
+              class="query-textarea"
+              placeholder="e.g. Is chocolate safe for Emma? What foods should Dad avoid with his diabetes?"
+              rows="3"
+              aria-label="Type your health question"
+            ></textarea>
+            <div class="query-actions">
+              <div class="quick-prompts">
+                <button class="prompt-chip" id="prompt-1" onclick="VoiceModule.setPrompt(this)">Is this safe for my child?</button>
+                <button class="prompt-chip" id="prompt-2" onclick="VoiceModule.setPrompt(this)">What should we avoid at the grocery store?</button>
+                <button class="prompt-chip" id="prompt-3" onclick="VoiceModule.setPrompt(this)">Emergency: what to do right now?</button>
+              </div>
+              <button class="btn btn-primary" id="send-query-btn">
+                <span>Send →</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Transcript display -->
+          <div class="transcript-bubble hidden" id="transcript-bubble">
+            <span class="bubble-label">You said:</span>
+            <p id="transcript-text"></p>
+          </div>
+        </div>
+
+        <!-- AI Response -->
+        <div class="ai-response-panel" id="ai-response-panel">
+          <div class="response-placeholder">
+            <div class="placeholder-icon">🤖</div>
+            <p>Ask a question to get AI-powered family health guidance</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── HISTORY PAGE ───────────────────────────────────────────── -->
+    <section id="page-history" class="page">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Scan History</h1>
+          <p class="page-subtitle">Previously analyzed products</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="clear-history-btn" onclick="HistoryModule.confirmClear()">🗑️ Clear</button>
+      </div>
+      <div id="history-list">
+        <div class="empty-state">
+          <div class="empty-icon">📋</div>
+          <h3>No scans yet</h3>
+          <p>Your product scan history will appear here</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── EMERGENCY PAGE ─────────────────────────────────────────── -->
+    <section id="page-emergency" class="page">
+      <div class="page-header emergency-header">
+        <div>
+          <h1 class="page-title sos-title">🚨 Emergency SOS</h1>
+          <p class="page-subtitle">Get immediate action plan for allergic reactions or poisoning</p>
+        </div>
+      </div>
+
+      <div class="emergency-layout">
+        <div class="emergency-form-panel">
+          <div class="card emergency-card">
+            <h2 class="card-title">Who had an emergency?</h2>
+            <div class="form-group">
+              <label class="form-label" for="emergency-member-select">Family Member</label>
+              <select id="emergency-member-select" class="form-select" aria-label="Select family member">
+                <option value="">— Select member —</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="emergency-exposure">What happened?</label>
+              <input
+                type="text"
+                id="emergency-exposure"
+                class="form-input"
+                placeholder="e.g. Ate peanut butter, stung by bee, swallowed medication"
+                aria-label="Describe what happened"
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="emergency-symptoms">Current Symptoms</label>
+              <textarea
+                id="emergency-symptoms"
+                class="form-textarea"
+                placeholder="e.g. hives on skin, difficulty breathing, swelling of lips..."
+                rows="3"
+                aria-label="Describe symptoms"
+              ></textarea>
+            </div>
+            <button class="btn btn-danger btn-lg btn-full" id="sos-btn" onclick="EmergencyModule.generatePlan()">
+              🚨 Get Emergency Plan NOW
+            </button>
+          </div>
+
+          <!-- Quick dial -->
+          <div class="quick-dial-card card">
+            <h3 class="card-title">Quick Dial</h3>
+            <div class="dial-buttons">
+              <a href="tel:112" class="dial-btn dial-ambulance" id="dial-112">
+                <span>🚑</span><span>112 – Ambulance</span>
+              </a>
+              <a href="tel:1066" class="dial-btn dial-poison" id="dial-poison">
+                <span>☠️</span><span>Poison Control</span>
+              </a>
+              <a href="tel:100" class="dial-btn dial-police" id="dial-police">
+                <span>👮</span><span>100 – Police</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Emergency result panel -->
+        <div class="emergency-result-panel" id="emergency-result-panel">
+          <div class="results-placeholder">
+            <div class="placeholder-icon">🏥</div>
+            <p>Fill in the form and click "Get Emergency Plan" for immediate guidance</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ── Member Modal ──────────────────────────────────────────────────── -->
+<div class="modal-overlay hidden" id="member-modal-overlay">
+  <div class="modal" id="member-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-title">Add Family Member</h2>
+      <button class="modal-close" onclick="FamilyManager.closeModal()" aria-label="Close modal">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="member-form" onsubmit="FamilyManager.saveMember(event)">
+        <!-- Basic info -->
+        <div class="form-section">
+          <h3 class="form-section-title">👤 Basic Information</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="member-name">Name *</label>
+              <input type="text" id="member-name" class="form-input" placeholder="e.g. Alice" required aria-required="true" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="member-age">Age *</label>
+              <input type="number" id="member-age" class="form-input" placeholder="35" min="0" max="120" required aria-required="true" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="member-relationship">Relationship *</label>
+              <select id="member-relationship" class="form-select" required aria-required="true">
+                <option value="">— Select —</option>
+                <option value="self">Self</option>
+                <option value="spouse">Spouse / Partner</option>
+                <option value="child">Child</option>
+                <option value="parent">Parent</option>
+                <option value="sibling">Sibling</option>
+                <option value="grandparent">Grandparent</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="member-blood-group">Blood Group</label>
+              <select id="member-blood-group" class="form-select" aria-label="Select blood group">
+                <option value="">— Unknown —</option>
+                <option value="A+">A+</option><option value="A-">A-</option>
+                <option value="B+">B+</option><option value="B-">B-</option>
+                <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                <option value="O+">O+</option><option value="O-">O-</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Avatar</label>
+            <div class="emoji-picker" id="emoji-picker">
+              <span class="emoji-option active" data-emoji="👤">👤</span>
+              <span class="emoji-option" data-emoji="👩">👩</span>
+              <span class="emoji-option" data-emoji="👨">👨</span>
+              <span class="emoji-option" data-emoji="👧">👧</span>
+              <span class="emoji-option" data-emoji="👦">👦</span>
+              <span class="emoji-option" data-emoji="👵">👵</span>
+              <span class="emoji-option" data-emoji="👴">👴</span>
+              <span class="emoji-option" data-emoji="👶">👶</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Allergies -->
+        <div class="form-section">
+          <h3 class="form-section-title">⚠️ Allergies</h3>
+          <div id="allergies-container"></div>
+          <button type="button" class="btn btn-ghost btn-sm" id="add-allergy-btn" onclick="FamilyManager.addAllergyRow()">+ Add Allergy</button>
+        </div>
+
+        <!-- Medical Conditions -->
+        <div class="form-section">
+          <h3 class="form-section-title">🩺 Medical Conditions</h3>
+          <div id="conditions-container"></div>
+          <button type="button" class="btn btn-ghost btn-sm" id="add-condition-btn" onclick="FamilyManager.addConditionRow()">+ Add Condition</button>
+        </div>
+
+        <!-- Dietary & Medications -->
+        <div class="form-section">
+          <h3 class="form-section-title">🥗 Diet & Medications</h3>
+          <div class="form-group">
+            <label class="form-label">Dietary Restrictions</label>
+            <div class="checkbox-grid" id="dietary-grid">
+              <label class="checkbox-item"><input type="checkbox" value="vegetarian" /> Vegetarian</label>
+              <label class="checkbox-item"><input type="checkbox" value="vegan" /> Vegan</label>
+              <label class="checkbox-item"><input type="checkbox" value="gluten-free" /> Gluten-Free</label>
+              <label class="checkbox-item"><input type="checkbox" value="halal" /> Halal</label>
+              <label class="checkbox-item"><input type="checkbox" value="kosher" /> Kosher</label>
+              <label class="checkbox-item"><input type="checkbox" value="dairy-free" /> Dairy-Free</label>
+              <label class="checkbox-item"><input type="checkbox" value="nut-free" /> Nut-Free</label>
+              <label class="checkbox-item"><input type="checkbox" value="low-sodium" /> Low-Sodium</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="member-medications">Medications (comma-separated)</label>
+            <input type="text" id="member-medications" class="form-input" placeholder="e.g. Metformin 500mg, Lisinopril 10mg" aria-label="Current medications" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="member-notes">Additional Notes</label>
+            <textarea id="member-notes" class="form-textarea" rows="2" placeholder="Any other relevant health information..." aria-label="Additional notes"></textarea>
+          </div>
+        </div>
+
+        <input type="hidden" id="member-id" value="" />
+        <input type="hidden" id="member-emoji" value="👤" />
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" onclick="FamilyManager.closeModal()" id="cancel-modal-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="save-member-btn">Save Member</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Member Detail Modal -->
+<div class="modal-overlay hidden" id="detail-modal-overlay">
+  <div class="modal modal-lg" id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
+    <div class="modal-header">
+      <h2 class="modal-title" id="detail-modal-title">Member Details</h2>
+      <button class="modal-close" onclick="FamilyManager.closeDetailModal()" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body" id="detail-modal-body"></div>
+  </div>
+</div>
+
+<!-- Toast notifications -->
+<div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+<!-- Scripts -->
+<script src="/static/js/app.js"></script>
+<script src="/static/js/family.js"></script>
+<script src="/static/js/scanner.js"></script>
+<script src="/static/js/voice.js"></script>
+<script src="/static/js/history.js"></script>
+<script src="/static/js/emergency.js"></script>
+<script>
+  // Boot the application
+  document.addEventListener('DOMContentLoaded', () => App.init());
+</script>
+</body>
+</html>
